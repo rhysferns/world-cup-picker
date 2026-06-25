@@ -10,7 +10,7 @@ export default function Champion({ team, flag }) {
             left: `${Math.random() * 100}%`,
             animationDelay: `${Math.random() * 3}s`,
             animationDuration: `${2 + Math.random() * 3}s`,
-            backgroundColor: ['#d4af37', '#ff4444', '#4caf50', '#2196f3', '#fff', '#9c27b0'][i % 6],
+            backgroundColor: ['#c0c0c0', '#ff4444', '#4caf50', '#2196f3', '#fff', '#9c27b0'][i % 6],
             transform: `rotate(${Math.random() * 360}deg)`,
           }} />
         ))}
@@ -56,7 +56,7 @@ const styles = {
   team: {
     fontSize: '3rem',
     margin: 0,
-    background: 'linear-gradient(90deg, #d4af37, #f5e6a3, #d4af37)',
+    background: 'linear-gradient(90deg, #c0c0c0, #e8e8e8, #c0c0c0)',
     WebkitBackgroundClip: 'text',
     WebkitTextFillColor: 'transparent',
     backgroundSize: '200% auto',
@@ -70,7 +70,7 @@ const styles = {
   },
   stars: {
     fontSize: '2rem',
-    color: '#d4af37',
+    color: '#c0c0c0',
     marginTop: '1rem',
     letterSpacing: '0.5rem',
     animation: 'pulse 1.5s infinite',

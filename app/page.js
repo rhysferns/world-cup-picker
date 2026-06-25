@@ -20,7 +20,7 @@ export default async function Home() {
   return (
     <div style={styles.container}>
       <header style={styles.header}>
-        <h1 style={styles.title}>FIFA World Cup 2026</h1>
+        <h1 style={styles.title}>FIFA World Cup 2026 — Preview</h1>
         <p style={styles.subtitle}>
           {phase === 'groups' && 'Pick your group stage results'}
           {phase === 'thirds' && 'Select your advancing 3rd-place teams'}
@@ -43,7 +43,7 @@ export default async function Home() {
                 ...styles.progressStep,
                 opacity: i <= phaseIndex ? 1 : 0.3,
                 background: i <= phaseIndex
-                  ? 'linear-gradient(135deg, #d4af37, #b8860b)'
+                  ? 'linear-gradient(135deg, #c0c0c0, #808080)'
                   : 'rgba(255,255,255,0.1)',
               }}>
                 <span style={styles.progressLabel}>{step}</span>
@@ -96,7 +96,7 @@ export default async function Home() {
 const styles = {
   container: {
     minHeight: '100vh',
-    background: 'linear-gradient(135deg, #1a0a2e 0%, #16213e 50%, #0f3460 100%)',
+    background: 'linear-gradient(135deg, #1a0a0a 0%, #2d1616 50%, #0f1460 100%)',
     color: '#fff',
     padding: '2rem',
   },
@@ -107,7 +107,7 @@ const styles = {
   title: {
     fontSize: '2.5rem',
     margin: 0,
-    background: 'linear-gradient(90deg, #d4af37, #f5e6a3, #d4af37)',
+    background: 'linear-gradient(90deg, #c0c0c0, #e8e8e8, #c0c0c0)',
     WebkitBackgroundClip: 'text',
     WebkitTextFillColor: 'transparent',
     backgroundSize: '200% auto',

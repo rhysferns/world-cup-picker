@@ -218,7 +218,7 @@ const styles = {
   panelTitle: {
     margin: '0 0 1rem 0',
     fontSize: '1rem',
-    color: '#d4af37',
+    color: '#c0c0c0',
     textAlign: 'center',
   },
   teamGrid: {
@@ -281,7 +281,7 @@ const styles = {
   },
   slotNumber: {
     fontWeight: 'bold',
-    color: '#d4af37',
+    color: '#c0c0c0',
     width: '50px',
     fontSize: '0.85rem',
   },
@@ -323,11 +323,11 @@ const styles = {
     padding: '1rem 3rem',
     fontSize: '1.1rem',
     fontWeight: 'bold',
-    background: 'linear-gradient(135deg, #d4af37, #b8860b)',
+    background: 'linear-gradient(135deg, #c0c0c0, #808080)',
     color: '#fff',
     border: 'none',
     borderRadius: '50px',
-    boxShadow: '0 4px 15px rgba(212,175,55,0.3)',
+    boxShadow: '0 4px 15px rgba(192,192,192,0.3)',
     transition: 'transform 0.2s',
   },
 }

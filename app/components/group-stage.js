@@ -1,46 +1,80 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 
 export default function GroupStage({ groups, flags, picks }) {
-  const [groupPicks, setGroupPicks] = useState(picks)
+  // points state: { A: { 'Mexico': 7, 'South Korea': 4, ... }, ... }
+  const [groupPoints, setGroupPoints] = useState(() => {
+    const initial = {}
+    for (const [group, teams] of Object.entries(groups)) {
+      initial[group] = {}
+      for (const team of teams) {
+        initial[group][team] = 0
+      }
+    }
+    return initial
+  })
   const [saving, setSaving] = useState(false)
   const router = useRouter()
 
-  function pickTeam(group, position, team) {
-    setGroupPicks((prev) => {
-      const current = prev[group] || { first: null, second: null, third: null }
-      const updated = { ...current }
-      // Clear this team from any other position it held
-      if (position === 'first') {
-        updated.first = team
-        if (updated.second === team) updated.second = null
-        if (updated.third === team) updated.third = null
-      } else if (position === 'second') {
-        updated.second = team
-        if (updated.first === team) updated.first = null
-        if (updated.third === team) updated.third = null
-      } else {
-        updated.third = team
-        if (updated.first === team) updated.first = null
-        if (updated.second === team) updated.second = null
-      }
-      return { ...prev, [group]: updated }
-    })
+  function setPoints(group, team, value) {
+    const pts = Math.max(0, Math.min(9, parseInt(value) || 0))
+    setGroupPoints((prev) => ({
+      ...prev,
+      [group]: { ...prev[group], [team]: pts },
+    }))
   }
 
-  const allGroupsPicked = Object.keys(groups).every(
-    (g) => groupPicks[g]?.first && groupPicks[g]?.second && groupPicks[g]?.third
-  )
+  // Compute rankings from points
+  const rankings = useMemo(() => {
+    const result = {}
+    for (const [group, teams] of Object.entries(groups)) {
+      const pts = groupPoints[group] || {}
+      const sorted = [...teams].sort((a, b) => {
+        const diff = (pts[b] || 0) - (pts[a] || 0)
+        if (diff !== 0) return diff
+        return a.localeCompare(b) // tiebreaker: alphabetical
+      })
+      result[group] = sorted
+    }
+    return result
+  }, [groupPoints, groups])
 
-  const completedCount = Object.keys(groups).filter(
-    (g) => groupPicks[g]?.first && groupPicks[g]?.second && groupPicks[g]?.third
-  ).length
+  // Check if all groups have at least some differentiation (not all zeros)
+  const allGroupsValid = Object.keys(groups).every((g) => {
+    const pts = groupPoints[g] || {}
+    const values = Object.values(pts)
+    // At least one team must have points > 0 and top 3 must be distinguishable
+    const sorted = [...values].sort((a, b) => b - a)
+    // We need at least 3 distinct positions (1st != 2nd != 3rd or tiebreaker handles it)
+    return sorted[0] > 0
+  })
+
+  const completedCount = Object.keys(groups).filter((g) => {
+    const pts = groupPoints[g] || {}
+    const values = Object.values(pts)
+    const sorted = [...values].sort((a, b) => b - a)
+    return sorted[0] > 0
+  }).length
+
+  // Build groupPicks from rankings
+  function buildGroupPicks() {
+    const result = {}
+    for (const [group, sorted] of Object.entries(rankings)) {
+      result[group] = {
+        first: sorted[0],
+        second: sorted[1],
+        third: sorted[2],
+      }
+    }
+    return result
+  }
 
   async function handleSubmit() {
-    if (!allGroupsPicked) return
+    if (!allGroupsValid) return
     setSaving(true)
+    const groupPicks = buildGroupPicks()
     await fetch('/api/submit-groups', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -50,10 +84,20 @@ export default function GroupStage({ groups, flags, picks }) {
     setSaving(false)
   }
 
+  function getPositionBadge(group, team) {
+    const sorted = rankings[group]
+    const idx = sorted.indexOf(team)
+    if (idx === 0) return { label: '1st', color: '#c0c0c0', bg: 'rgba(192,192,192,0.2)' }
+    if (idx === 1) return { label: '2nd', color: '#a8a8a8', bg: 'rgba(168,168,168,0.15)' }
+    if (idx === 2) return { label: '3rd', color: '#cd7f32', bg: 'rgba(205,127,50,0.15)' }
+    return { label: '4th', color: '#666', bg: 'rgba(100,100,100,0.1)' }
+  }
+
   return (
     <div>
       <p style={styles.instructions}>
-        For each group, pick <strong>1st</strong>, <strong>2nd</strong>, and <strong>3rd</strong> place.
+        For each group, set <strong>points (0-9)</strong> for each team based on expected
+        wins/draws/losses. Teams are ranked by points (ties broken alphabetically).
         Top 2 advance automatically. You will then choose which 8 third-place teams qualify.
       </p>
 
@@ -62,43 +106,41 @@ export default function GroupStage({ groups, flags, picks }) {
           <div key={group} style={styles.group}>
             <h3 style={styles.groupTitle}>Group {group}</h3>
             <div style={styles.teamList}>
-              {teams.map((team) => {
-                const pick = groupPicks[group] || {}
-                const position =
-                  pick.first === team ? '1st' :
-                  pick.second === team ? '2nd' :
-                  pick.third === team ? '3rd' : null
+              {rankings[group].map((team, idx) => {
+                const badge = getPositionBadge(group, team)
+                const pts = groupPoints[group]?.[team] || 0
 
                 return (
                   <div key={team} style={{
                     ...styles.teamRow,
-                    ...(position ? styles.teamRowSelected : {}),
+                    borderLeft: `3px solid ${badge.color}`,
+                    background: badge.bg,
                   }}>
+                    <div style={styles.positionBadge}>
+                      <span style={{ ...styles.badgeText, color: badge.color }}>
+                        {badge.label}
+                      </span>
+                    </div>
                     <span style={styles.teamName}>
                       {flags[team] || ''} {team}
                     </span>
-                    <div style={styles.positionButtons}>
-                      {['first', 'second', 'third'].map((pos, i) => (
-                        <button
-                          key={pos}
-                          onClick={() => pickTeam(group, pos, team)}
-                          style={{
-                            ...styles.posBtn,
-                            ...(position === ['1st', '2nd', '3rd'][i] ? styles.posBtnActive : {}),
-                            ...(position === ['1st', '2nd', '3rd'][i] ? styles[`pos${i + 1}Active`] : {}),
-                          }}
-                          title={`Pick as ${['1st', '2nd', '3rd'][i]} place`}
-                        >
-                          {i + 1}
-                        </button>
-                      ))}
+                    <div style={styles.pointsControl}>
+                      <input
+                        type="number"
+                        min="0"
+                        max="9"
+                        value={pts}
+                        onChange={(e) => setPoints(group, team, e.target.value)}
+                        style={styles.pointsInput}
+                      />
+                      <span style={styles.ptsLabel}>pts</span>
                     </div>
                   </div>
                 )
               })}
             </div>
-            {groupPicks[group]?.first && groupPicks[group]?.second && groupPicks[group]?.third && (
-              <div style={styles.groupDone}>Group {group} complete</div>
+            {groupPoints[group] && Object.values(groupPoints[group]).some(v => v > 0) && (
+              <div style={styles.groupDone}>Group {group} ranked</div>
             )}
           </div>
         ))}
@@ -107,16 +149,16 @@ export default function GroupStage({ groups, flags, picks }) {
       <div style={styles.submitArea}>
         <button
           onClick={handleSubmit}
-          disabled={!allGroupsPicked || saving}
+          disabled={!allGroupsValid || saving}
           style={{
             ...styles.submitButton,
-            opacity: !allGroupsPicked || saving ? 0.4 : 1,
-            cursor: !allGroupsPicked || saving ? 'not-allowed' : 'pointer',
+            opacity: !allGroupsValid || saving ? 0.4 : 1,
+            cursor: !allGroupsValid || saving ? 'not-allowed' : 'pointer',
           }}
         >
           {saving ? 'Saving...' :
-            allGroupsPicked ? 'Continue to Third Place Selection' :
-            `Pick all groups (${completedCount}/12)`}
+            allGroupsValid ? 'Continue to Third Place Selection' :
+            `Set points for all groups (${completedCount}/12)`}
         </button>
       </div>
     </div>
@@ -162,54 +204,44 @@ const styles = {
   teamRow: {
     display: 'flex',
     alignItems: 'center',
-    justifyContent: 'space-between',
     padding: '0.5rem 0.7rem',
-    background: 'rgba(255,255,255,0.03)',
     borderRadius: '6px',
-    transition: 'background 0.2s',
+    transition: 'all 0.3s',
   },
-  teamRowSelected: {
-    background: 'rgba(255,255,255,0.07)',
+  positionBadge: {
+    width: '32px',
+    textAlign: 'center',
+    marginRight: '0.5rem',
+    flexShrink: 0,
+  },
+  badgeText: {
+    fontSize: '0.7rem',
+    fontWeight: 'bold',
+    textTransform: 'uppercase',
   },
   teamName: {
     fontSize: '0.95rem',
+    flex: 1,
   },
-  positionButtons: {
-    display: 'flex',
-    gap: '0.3rem',
-  },
-  posBtn: {
-    width: '28px',
-    height: '28px',
-    borderRadius: '50%',
-    border: '1px solid rgba(255,255,255,0.2)',
-    background: 'transparent',
-    color: 'rgba(255,255,255,0.5)',
-    fontSize: '0.75rem',
-    cursor: 'pointer',
+  pointsControl: {
     display: 'flex',
     alignItems: 'center',
-    justifyContent: 'center',
-    transition: 'all 0.2s',
+    gap: '0.3rem',
   },
-  posBtnActive: {
+  pointsInput: {
+    width: '42px',
+    height: '30px',
+    textAlign: 'center',
+    background: 'rgba(255,255,255,0.1)',
+    border: '1px solid rgba(255,255,255,0.2)',
+    borderRadius: '4px',
     color: '#fff',
+    fontSize: '0.9rem',
     fontWeight: 'bold',
   },
-  pos1Active: {
-    background: '#d4af37',
-    borderColor: '#d4af37',
-    boxShadow: '0 0 8px rgba(212,175,55,0.4)',
-  },
-  pos2Active: {
-    background: '#8a8a8a',
-    borderColor: '#8a8a8a',
-    boxShadow: '0 0 8px rgba(138,138,138,0.4)',
-  },
-  pos3Active: {
-    background: '#a0522d',
-    borderColor: '#a0522d',
-    boxShadow: '0 0 8px rgba(160,82,45,0.4)',
+  ptsLabel: {
+    fontSize: '0.7rem',
+    opacity: 0.5,
   },
   groupDone: {
     textAlign: 'center',
@@ -226,12 +258,12 @@ const styles = {
     padding: '1rem 3rem',
     fontSize: '1.1rem',
     fontWeight: 'bold',
-    background: 'linear-gradient(135deg, #d4af37, #b8860b)',
+    background: 'linear-gradient(135deg, #c0c0c0, #808080)',
     color: '#fff',
     border: 'none',
     borderRadius: '50px',
     cursor: 'pointer',
-    boxShadow: '0 4px 15px rgba(212,175,55,0.3)',
+    boxShadow: '0 4px 15px rgba(192,192,192,0.3)',
     transition: 'transform 0.2s, box-shadow 0.2s',
   },
 }

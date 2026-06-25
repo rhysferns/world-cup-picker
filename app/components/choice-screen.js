@@ -113,7 +113,7 @@ const styles = {
   cardTitle: {
     fontSize: '1.3rem',
     margin: '0 0 0.7rem 0',
-    color: '#d4af37',
+    color: '#c0c0c0',
   },
   cardDesc: {
     fontSize: '0.9rem',
@@ -124,7 +124,7 @@ const styles = {
   loading: {
     marginTop: '1rem',
     fontSize: '0.85rem',
-    color: '#d4af37',
+    color: '#c0c0c0',
     animation: 'pulse 1s infinite',
   },
   hint: {

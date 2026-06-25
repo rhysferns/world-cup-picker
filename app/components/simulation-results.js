@@ -61,7 +61,7 @@ export default function SimulationResults({ results, flags }) {
                   ...styles.bar,
                   width: `${(wins / maxWins) * 100}%`,
                   background: team === mostCommonWinner
-                    ? 'linear-gradient(90deg, #d4af37, #f5e6a3)'
+                    ? 'linear-gradient(90deg, #c0c0c0, #e8e8e8)'
                     : 'linear-gradient(90deg, #4caf50, #81c784)',
                   animation: 'barGrow 0.8s ease-out',
                 }}>
@@ -132,9 +132,9 @@ const styles = {
   winnerBox: {
     textAlign: 'center',
     padding: '2rem',
-    background: 'linear-gradient(135deg, rgba(212,175,55,0.1), rgba(212,175,55,0.02))',
+    background: 'linear-gradient(135deg, rgba(192,192,192,0.1), rgba(192,192,192,0.02))',
     borderRadius: '16px',
-    border: '2px solid rgba(212,175,55,0.3)',
+    border: '2px solid rgba(192,192,192,0.3)',
     marginBottom: '2rem',
   },
   winnerIcon: {
@@ -147,7 +147,7 @@ const styles = {
   winnerName: {
     fontSize: '2rem',
     margin: '0.5rem 0',
-    background: 'linear-gradient(90deg, #d4af37, #f5e6a3, #d4af37)',
+    background: 'linear-gradient(90deg, #c0c0c0, #e8e8e8, #c0c0c0)',
     WebkitBackgroundClip: 'text',
     WebkitTextFillColor: 'transparent',
   },
@@ -160,7 +160,7 @@ const styles = {
   },
   chartTitle: {
     fontSize: '1rem',
-    color: '#d4af37',
+    color: '#c0c0c0',
     marginBottom: '1rem',
     textTransform: 'uppercase',
     letterSpacing: '1px',
@@ -211,7 +211,7 @@ const styles = {
   barValue: {
     fontSize: '0.75rem',
     fontWeight: 'bold',
-    color: '#1a0a2e',
+    color: '#1a0a0a',
   },
   pathSection: {
     background: 'rgba(255,255,255,0.03)',
@@ -223,7 +223,7 @@ const styles = {
   pathTitle: {
     fontSize: '1rem',
     margin: '0 0 1rem 0',
-    color: '#d4af37',
+    color: '#c0c0c0',
   },
   pathSteps: {
     display: 'flex',
